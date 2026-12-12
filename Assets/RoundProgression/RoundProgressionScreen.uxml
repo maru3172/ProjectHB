@@ -1,0 +1,110 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="RoundProgressionScreen.uss" />
+    <ui:ScrollView name="screen" class="screen" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Auto">
+        <ui:VisualElement class="workspace">
+            <ui:VisualElement class="top-bar">
+                <ui:Label text="PvP 팀 데스매치" class="app-title" />
+                <ui:Button name="back-to-heroes" text="영웅 다시 선택" class="quiet-button" />
+            </ui:VisualElement>
+
+            <ui:VisualElement name="hero-select">
+                <ui:Label text="영웅 선택" class="headline" />
+                <ui:VisualElement name="hero-list" class="card-row hero-list" />
+            </ui:VisualElement>
+
+            <ui:VisualElement name="loadout" class="lobby-grid">
+                <ui:VisualElement class="roster">
+                    <ui:Label text="파랑 팀" class="section-title blue-score" />
+                    <ui:Label name="blue-roster" class="roster-players" />
+                </ui:VisualElement>
+                <ui:VisualElement class="loadout-center">
+                    <ui:Label name="loadout-hero" class="headline" />
+                    <ui:VisualElement name="loadout-controls">
+                        <ui:Label text="특성 라인" class="section-title" />
+                        <ui:VisualElement name="line-picker" class="card-row" />
+                        <ui:Label name="line-intrinsic" class="muted" />
+                        <ui:Label name="passive-title" text="가져갈 특성" class="section-title" />
+                        <ui:VisualElement name="passive-picker" class="card-row passive-row" />
+                        <ui:Label text="가져갈 스킬" class="section-title" />
+                        <ui:VisualElement name="skill-picker" class="card-row" />
+                    </ui:VisualElement>
+                    <ui:Label text="고유 패시브 · 체력 35% 이하일 때 기본 공격 피해 +8%" class="muted note" />
+                    <ui:VisualElement class="ready-row">
+                        <ui:Button name="start-match" text="선택 확정" class="primary-button start-button" />
+                        <ui:Label name="countdown-label" class="countdown" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="roster red-roster">
+                    <ui:Label text="빨강 팀" class="section-title red-score" />
+                    <ui:Label name="red-roster" class="roster-players" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement name="loading" class="loading">
+                <ui:Label text="전장 입장" class="headline" />
+                <ui:Label name="loading-status" class="muted" />
+            </ui:VisualElement>
+
+        </ui:VisualElement>
+    </ui:ScrollView>
+
+    <ui:VisualElement name="arena-hud" class="arena-hud" picking-mode="Ignore">
+        <ui:VisualElement class="arena-scoreboard" picking-mode="Ignore">
+            <ui:Label name="arena-blue" class="blue-score" />
+            <ui:Label name="arena-round" />
+            <ui:Label name="arena-red" class="red-score" />
+        </ui:VisualElement>
+        <ui:VisualElement class="arena-overlay" picking-mode="Ignore">
+            <ui:VisualElement name="trait-popup" class="trait-popup">
+                <ui:Label name="trait-title" class="trait-popup-title" />
+                <ui:Label name="round-bonus" class="trait-bonus" />
+                <ui:Label name="grade-chances" class="trait-chances" />
+                <ui:VisualElement name="trait-offers" class="card-row" />
+                <ui:Button name="reroll-traits" class="quiet-button reroll-button" />
+            </ui:VisualElement>
+            <ui:VisualElement name="arena-announcement" class="arena-announcement" picking-mode="Ignore">
+                <ui:Label name="arena-result" />
+                <ui:Button name="arena-restart" text="영웅 선택으로" class="arena-restart" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement class="arena-dock" picking-mode="Ignore">
+            <ui:VisualElement class="arena-commands" picking-mode="Ignore">
+                <ui:VisualElement class="arena-hud-heading" picking-mode="Ignore">
+                    <ui:Label name="arena-hero" class="arena-hero" />
+                    <ui:Label name="active-trait" class="arena-hero" />
+                </ui:VisualElement>
+                <ui:ProgressBar name="arena-health" class="arena-health" picking-mode="Ignore" />
+                <ui:VisualElement class="arena-skills" picking-mode="Ignore">
+                    <ui:VisualElement name="arena-skill-Q" class="ability ability-q" picking-mode="Ignore">
+                        <ui:Label text="Q" class="ability-key" /><ui:Label text="◆" class="ability-icon" /><ui:Label class="ability-name" /><ui:Label class="ability-status" />
+                        <ui:VisualElement class="ability-meter" picking-mode="Ignore" />
+                        <ui:Button name="upgrade-Q" class="ability-up"><ui:VisualElement class="up-chevron" picking-mode="Ignore" /></ui:Button>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="arena-skill-W" class="ability ability-w" picking-mode="Ignore">
+                        <ui:Label text="W" class="ability-key" /><ui:Label text="+" class="ability-icon" /><ui:Label class="ability-name" /><ui:Label class="ability-status" />
+                        <ui:VisualElement class="ability-meter" picking-mode="Ignore" />
+                        <ui:Button name="upgrade-W" class="ability-up"><ui:VisualElement class="up-chevron" picking-mode="Ignore" /></ui:Button>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="arena-skill-E" class="ability ability-e" picking-mode="Ignore">
+                        <ui:Label text="E" class="ability-key" /><ui:Label text="»" class="ability-icon" /><ui:Label class="ability-name" /><ui:Label class="ability-status" />
+                        <ui:VisualElement class="ability-meter" picking-mode="Ignore" />
+                        <ui:Button name="upgrade-E" class="ability-up"><ui:VisualElement class="up-chevron" picking-mode="Ignore" /></ui:Button>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="arena-skill-R" class="ability ability-r" picking-mode="Ignore">
+                        <ui:Label text="R" class="ability-key" /><ui:Label text="◇" class="ability-icon" /><ui:Label class="ability-name" /><ui:Label class="ability-status" />
+                        <ui:VisualElement class="ability-meter" picking-mode="Ignore" />
+                        <ui:Button name="upgrade-R" class="ability-up"><ui:VisualElement class="up-chevron" picking-mode="Ignore" /></ui:Button>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="upgrade-budget" class="upgrade-budget" picking-mode="Ignore">
+                    <ui:VisualElement class="budget-pip" picking-mode="Ignore" />
+                    <ui:VisualElement class="budget-pip" picking-mode="Ignore" />
+                    <ui:VisualElement class="budget-pip" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="arena-minimap" class="arena-minimap" picking-mode="Ignore">
+                <ui:VisualElement class="minimap-midline" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -1,0 +1,632 @@
+.screen, .arena-hud {
+    --background: #10161e;
+    --surface: #192430;
+    --raised: #233244;
+    --line: #38495b;
+    --text: #eff5fa;
+    --muted: #afbfce;
+    --accent: #9ce7c7;
+    --common: #c2d0db;
+    --rare: #86c7ff;
+    --epic: #dbadff;
+    --legendary: #ffc586;
+    --mythic: #ff99c5;
+}
+
+.screen {
+    flex-grow: 1;
+    background-color: var(--background);
+    color: var(--text);
+    font-size: 16px;
+}
+
+.workspace {
+    width: 100%;
+    max-width: 1152px;
+    align-self: center;
+    padding: 20px 32px 28px 32px;
+}
+
+.top-bar, .round-bonus-row, .result-panel, .result-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.top-bar, .round-bonus-row, .result-panel {
+    justify-content: space-between;
+}
+
+.top-bar {
+    min-height: 44px;
+    padding-bottom: 12px;
+    margin-bottom: 10px;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--line);
+}
+
+.app-title, .section-title, .card-title, .slot-title {
+    -unity-font-style: bold;
+}
+
+.app-title, .bonus {
+    color: var(--accent);
+}
+
+.headline {
+    font-size: 36px;
+    -unity-font-style: bold;
+}
+
+.muted, .card-detail, #passive-hint {
+    color: var(--muted);
+    white-space: normal;
+}
+
+.section-title {
+    margin-top: 15px;
+    margin-bottom: 6px;
+    font-size: 19px;
+}
+
+.card-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.passive-row {
+    min-height: 42px;
+    align-items: center;
+}
+
+.card, .passive-choice, .skill-choice, .quiet-button, .primary-button {
+    margin: 0 8px 6px 0;
+    padding: 8px 12px;
+    background-color: var(--surface);
+    color: var(--text);
+    border-width: 1px;
+    border-color: var(--line);
+    border-radius: 7px;
+    -unity-text-align: middle-left;
+    white-space: normal;
+}
+
+.card {
+    flex-basis: 164px;
+    flex-grow: 1;
+    min-height: 82px;
+    align-items: flex-start;
+    justify-content: center;
+}
+
+.card:hover, .passive-choice:hover, .skill-choice:hover, .quiet-button:hover {
+    background-color: var(--raised);
+}
+
+.card:focus, .passive-choice:focus, .skill-choice:focus, .quiet-button:focus, .primary-button:focus {
+    border-color: #ffffff;
+}
+
+.card:disabled {
+    opacity: 0.68;
+}
+
+.card.selected, .passive-choice.selected, .skill-choice.selected {
+    opacity: 1;
+    border-color: var(--accent);
+    background-color: #263c3c;
+}
+
+.card-title, .card-detail {
+    white-space: normal;
+    max-width: 100%;
+}
+
+.card-detail, .card-tag {
+    font-size: 14px;
+}
+
+.card-tag {
+    -unity-font-style: bold;
+    color: var(--accent);
+}
+
+.card.common .card-tag, .history .common {
+    color: var(--common);
+}
+
+.card.rare .card-tag, .history .rare {
+    color: var(--rare);
+}
+
+.card.epic .card-tag, .history .epic {
+    color: var(--epic);
+}
+
+.card.legendary .card-tag {
+    color: var(--legendary);
+}
+
+.card.mythic .card-tag {
+    color: var(--mythic);
+}
+
+.slot-group {
+    flex-basis: 145px;
+    flex-grow: 1;
+    margin-right: 8px;
+    margin-bottom: 6px;
+    padding: 6px 8px 4px 8px;
+    background-color: var(--surface);
+    border-radius: 7px;
+}
+
+.skill-choice {
+    margin-right: 0;
+    background-color: var(--background);
+}
+
+.slot-title {
+    color: var(--accent);
+    margin-bottom: 4px;
+}
+
+.primary-button {
+    color: #10251e;
+    background-color: var(--accent);
+    border-color: var(--accent);
+    -unity-font-style: bold;
+}
+
+.primary-button:hover {
+    background-color: #b6f4dc;
+}
+
+.primary-button:disabled, .quiet-button:disabled {
+    background-color: var(--surface);
+    border-color: var(--line);
+    color: var(--muted);
+    opacity: 0.65;
+}
+
+.start-button {
+    align-self: flex-start;
+    min-width: 160px;
+    margin-top: 12px;
+}
+
+.note {
+    margin-top: 8px;
+}
+
+.result-panel {
+    margin-top: 10px;
+    padding: 8px 10px;
+    background-color: var(--surface);
+    border-radius: 6px;
+}
+
+.result-hint {
+    flex-shrink: 1;
+    margin-right: 8px;
+}
+
+.result-hint.finished {
+    color: var(--accent);
+    -unity-font-style: bold;
+    font-size: 19px;
+}
+
+.result-actions > .unity-button, #start-round {
+    margin-bottom: 0;
+}
+
+.blue-score {
+    color: #9cd6ff;
+}
+
+.red-score {
+    color: #ffc1aa;
+}
+
+.history {
+    min-height: 28px;
+    padding-left: 6px;
+}
+
+.hero-list {
+    margin-top: 18px;
+}
+
+.hero-list .card {
+    flex-basis: 176px;
+    min-height: 114px;
+    padding: 14px;
+    border-left-width: 3px;
+}
+
+.hero-list .card-title {
+    color: var(--accent);
+    font-size: 26px;
+}
+
+.lobby-grid, .ready-row {
+    flex-direction: row;
+}
+
+.ready-row {
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.roster {
+    flex-basis: 135px;
+    flex-shrink: 1;
+    align-self: flex-start;
+    padding: 10px 14px 18px 14px;
+    border-radius: 7px;
+    background-color: var(--surface);
+}
+
+.roster .section-title {
+    margin-top: 0;
+}
+
+.roster-players {
+    white-space: normal;
+    padding: 6px 0;
+    font-size: 16px;
+}
+
+.red-roster {
+    -unity-text-align: upper-right;
+}
+
+.loadout-center {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin: 0 18px;
+}
+
+.loadout-center .slot-group {
+    flex-basis: 125px;
+}
+
+.countdown {
+    margin-top: 9px;
+    color: var(--accent);
+    -unity-font-style: bold;
+}
+
+.loading {
+    min-height: 240px;
+    align-items: center;
+    justify-content: center;
+}
+
+.arena-hud {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    align-items: center;
+    padding: 12px 18px;
+    color: #eff5fa;
+    font-size: 14px;
+}
+
+.arena-scoreboard, .arena-skills, .arena-hud-heading {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.arena-scoreboard {
+    align-self: center;
+    padding: 8px 13px;
+    background-color: rgba(16, 22, 30, 0.96);
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: #637d83;
+}
+
+.arena-scoreboard > .unity-label {
+    margin: 0 13px;
+}
+
+.arena-dock {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 8px;
+    align-items: center;
+}
+
+.arena-commands {
+    width: 412px;
+    max-width: 90%;
+    padding: 6px 9px 5px 9px;
+    background-color: rgba(12, 20, 28, 0.97);
+    border-width: 1px;
+    border-color: #68868a;
+    border-radius: 6px;
+}
+
+.arena-hud-heading {
+    justify-content: space-between;
+}
+
+.arena-hero {
+    color: #cbe0e5;
+    -unity-font-style: bold;
+}
+
+.arena-controls {
+    color: #b6cbd2;
+    -unity-text-align: middle-center;
+    font-size: 12px;
+}
+
+.arena-health {
+    height: 9px;
+    margin: 1px 2px 12px 2px;
+}
+
+.arena-health .unity-progress-bar__background {
+    background-color: #293541;
+}
+
+.arena-health .unity-progress-bar__progress {
+    background-color: #70caac;
+}
+
+.ability {
+    flex-grow: 1;
+    flex-basis: 83px;
+    margin: 2px;
+    min-height: 60px;
+    padding: 3px 5px;
+    background-color: #233442;
+    border-width: 1px;
+    border-color: #56696e;
+    border-radius: 5px;
+}
+
+.ability-key {
+    color: #e4fcf4;
+    font-size: 16px;
+    -unity-font-style: bold;
+}
+
+.ability-icon {
+    position: absolute;
+    top: 2px;
+    right: 4px;
+    font-size: 21px;
+    color: #a8c8c4;
+    opacity: 0.8;
+}
+
+.ability-w .ability-key {
+    color: #83dfbf;
+}
+
+.ability-e .ability-key {
+    color: #a8c9ff;
+}
+
+.ability-r .ability-key {
+    color: #ffd197;
+}
+
+.ability-name, .ability-status {
+    font-size: 12px;
+    white-space: normal;
+}
+
+.ability-status {
+    position: absolute;
+    top: 2px;
+    right: 4px;
+    color: #ffffff;
+    -unity-font-style: bold;
+}
+
+.ability-cooldown .ability-icon {
+    opacity: 0.22;
+}
+
+.ability-meter, .upgrade-budget {
+    flex-direction: row;
+    justify-content: center;
+}
+
+.ability-meter {
+    margin: 4px 0 1px 0;
+}
+
+.rank-segment {
+    flex-grow: 1;
+    flex-basis: 0;
+    height: 4px;
+    margin: 0 1px;
+    border-radius: 1px;
+    background-color: #465761;
+}
+
+.rank-segment.rank-filled {
+    background-color: #75dbc1;
+}
+
+.ability-e .rank-filled {
+    background-color: #a9c9ff;
+}
+
+.ability-r .rank-filled {
+    background-color: #ffce8a;
+}
+
+.upgrade-budget {
+    height: 7px;
+    margin-top: 2px;
+}
+
+.budget-pip {
+    width: 7px;
+    height: 4px;
+    margin: 0 2px;
+    background-color: #35454d;
+}
+
+.budget-pip.budget-filled {
+    background-color: #9ce7c7;
+}
+
+.ability-up {
+    position: absolute;
+    top: -13px;
+    right: -3px;
+    width: 23px;
+    height: 21px;
+    margin: 0;
+    padding: 0;
+    border-width: 1px;
+    border-color: #e3fff5;
+    border-radius: 5px;
+    background-color: #87e5c7;
+}
+
+.ability-up:hover, .ability-up:focus {
+    background-color: #d2ffed;
+}
+
+.up-chevron {
+    width: 8px;
+    height: 8px;
+    margin-top: 3px;
+    border-top-width: 2px;
+    border-left-width: 2px;
+    border-top-color: #173a32;
+    border-left-color: #173a32;
+    rotate: 45deg;
+}
+
+.ability.ability-ready-upgrade {
+    border-color: #83d8be;
+}
+
+.ability.ability-cooldown {
+    background-color: #151f28;
+}
+
+.ability.ability-locked {
+    opacity: 0.6;
+}
+
+.ability.ability-aiming {
+    border-color: #fff2b8;
+    background-color: #394742;
+}
+
+.arena-overlay {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    top: 55px;
+    bottom: 126px;
+    align-items: center;
+    justify-content: center;
+}
+
+.trait-popup {
+    width: 760px;
+    max-width: 100%;
+    border-radius: 8px;
+    padding: 13px 14px;
+    color: var(--text);
+    background-color: rgba(14, 24, 34, 0.98);
+    border-width: 1px;
+    border-color: #68868a;
+}
+
+.trait-popup-title, .arena-announcement {
+    font-size: 21px;
+    -unity-font-style: bold;
+}
+
+.trait-bonus {
+    color: var(--accent);
+}
+
+.trait-chances {
+    color: var(--muted);
+    margin-bottom: 6px;
+    white-space: normal;
+}
+
+.trait-popup .card {
+    flex-basis: 135px;
+}
+
+.reroll-button {
+    align-self: flex-end;
+    margin: 6px 8px 0 0;
+}
+
+.arena-announcement {
+    align-items: center;
+    padding: 10px 25px;
+    border-radius: 8px;
+    color: #e0fff5;
+    background-color: rgba(14, 24, 34, 0.96);
+}
+
+.arena-restart {
+    margin-top: 8px;
+    color: #132e2a;
+    background-color: #9ce7c7;
+}
+
+.arena-minimap {
+    position: absolute;
+    right: 12px;
+    bottom: 3px;
+    width: 156px;
+    height: 96px;
+    background-color: rgba(19, 31, 40, 0.96);
+    border-color: #637d83;
+    border-radius: 5px;
+    border-width: 1px;
+}
+
+.minimap-midline {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background-color: #5e7078;
+}
+
+.minimap-dot {
+    position: absolute;
+    margin-left: -3px;
+    margin-top: -3px;
+    width: 6px;
+    height: 6px;
+    border-radius: 3px;
+}
+
+.dot-blue {
+    background-color: #5fcaff;
+}
+
+.dot-red {
+    background-color: #ff8b81;
+}
+
+.dot-player {
+    border-width: 1px;
+    border-color: #ffffff;
+}
