@@ -33,49 +33,13 @@ namespace ProjectHB.RoundProgression
             new ArenaHero("이브", "교란자", 98, 5.6f, new Color32(191, 135, 244, 255), .99f)
         };
 
-        private readonly TraitLine[] lines =
-        {
-            new TraitLine("공격", "피해와 기동력을 높입니다.", 5,
-                new TraitDefinition("맹공", "스킬 피해", 3, TraitStat.SkillDamage),
-                new[]
-                {
-                    Passive("추격", "이동 속도", 4, TraitStat.MoveSpeed, TraitGrade.Common),
-                    Passive("기습", "첫 타격 피해", 8, TraitStat.FirstHitDamage, TraitGrade.Rare),
-                    Passive("격파", "스킬 피해", 10, TraitStat.SkillDamage, TraitGrade.Epic),
-                    Passive("난타", "치명타 확률", 10, TraitStat.CriticalChance, TraitGrade.Epic)
-                },
-                new[]
-                {
-                    new TraitDefinition("예리한 일격", "스킬 피해", 4, TraitStat.SkillDamage),
-                    new TraitDefinition("틈새 포착", "치명타 확률", 3, TraitStat.CriticalChance),
-                    new TraitDefinition("빠른 추격", "이동 속도", 3, TraitStat.MoveSpeed),
-                    new TraitDefinition("전투 집중", "스킬 재사용 대기시간 감소", 3, TraitStat.CooldownReduction),
-                    new TraitDefinition("선제 타격", "첫 타격 피해", 5, TraitStat.FirstHitDamage),
-                    new TraitDefinition("질주 본능", "이동 속도", 4, TraitStat.MoveSpeed),
-                    new TraitDefinition("위력 증폭", "스킬 피해", 5, TraitStat.SkillDamage),
-                    new TraitDefinition("정밀 포착", "치명타 확률", 4, TraitStat.CriticalChance)
-                }),
-            new TraitLine("생존", "피해를 견디고 전투를 이어 갑니다.", 5,
-                new TraitDefinition("불퇴", "최대 체력", 4, TraitStat.MaxHealth),
-                new[]
-                {
-                    Passive("재정비", "받는 회복량", 6, TraitStat.HealingReceived, TraitGrade.Common),
-                    Passive("불굴", "최대 체력", 8, TraitStat.MaxHealth, TraitGrade.Rare),
-                    Passive("철벽", "받는 피해 감소", 9, TraitStat.DamageReduction, TraitGrade.Epic),
-                    Passive("수호", "보호막 흡수량", 13, TraitStat.ShieldStrength, TraitGrade.Epic)
-                },
-                new[]
-                {
-                    new TraitDefinition("강철 의지", "최대 체력", 5, TraitStat.MaxHealth),
-                    new TraitDefinition("충격 흡수", "받는 피해 감소", 3, TraitStat.DamageReduction),
-                    new TraitDefinition("응급 처치", "받는 회복량", 5, TraitStat.HealingReceived),
-                    new TraitDefinition("방벽 강화", "보호막 흡수량", 6, TraitStat.ShieldStrength),
-                    new TraitDefinition("방어 자세", "받는 피해 감소", 4, TraitStat.DamageReduction),
-                    new TraitDefinition("재생 갑주", "받는 회복량", 6, TraitStat.HealingReceived),
-                    new TraitDefinition("생명력", "최대 체력", 6, TraitStat.MaxHealth),
-                    new TraitDefinition("보호막 응축", "보호막 흡수량", 7, TraitStat.ShieldStrength)
-                })
-        };
+        private readonly TraitCatalog catalog = new TraitCatalog();
+        private readonly System.Random random = new System.Random();
+        private readonly RoundProgression[] builds = new RoundProgression[TeamDeathmatchArena.ParticipantCount];
+        private readonly List<TraitOffer>[] revealedTraits = new List<TraitOffer>[TeamDeathmatchArena.ParticipantCount];
+        private readonly Label[] roundStatusPlayers = new Label[TeamDeathmatchArena.ParticipantCount];
+        private readonly VisualElement[] roundStatusIcons = new VisualElement[TeamDeathmatchArena.ParticipantCount];
+        private readonly string[] draftSlots = { "루트", "대응", "자유", "승리 후보" };
 
         private readonly string[][] skillChoices =
         {
@@ -109,6 +73,9 @@ namespace ProjectHB.RoundProgression
         private int version = -1;
         private int selectedHero;
         private int selectedLine;
+        private int selectedRoute;
+        private TraitFocus opponentCombatFocus;
+        private bool roundStatusVisible;
 
         public VisualElement Root { get; private set; }
 
@@ -144,13 +111,18 @@ namespace ProjectHB.RoundProgression
 
         private void Update()
         {
-            if (stage == ScreenStage.Arena && Time.unscaledTime >= nextHudUpdate)
+            if (stage != ScreenStage.Arena || Root == null)
+                return;
+
+            bool showStatus = Keyboard.current?.tabKey.isPressed == true;
+            if (showStatus != roundStatusVisible)
+                SetRoundStatusVisible(showStatus);
+            if (Time.unscaledTime >= nextHudUpdate)
             {
                 nextHudUpdate = Time.unscaledTime + .1f;
                 DrawArenaHud();
             }
-            if (stage == ScreenStage.Arena)
-                ReadUpgradeInput();
+            ReadUpgradeInput();
         }
 
         private void OnUIReload(PanelRenderer renderer, VisualElement root, int newVersion)
@@ -165,11 +137,7 @@ namespace ProjectHB.RoundProgression
 
             startButton = Root.Q<Button>("start-match");
             startButton.clicked += StartMatch;
-            Root.Q<Button>("reroll-traits").clicked += () =>
-            {
-                if (match.Phase == TeamDeathmatchPhase.RoundSetup && progression.TryReroll())
-                    DrawTraitOffers();
-            };
+            Root.Q<Button>("trait-action").clicked += () => { if (arena.TryUsePlayerTrait()) DrawArenaHud(); };
             Root.Q<Button>("arena-restart").clicked += RestartMatch;
             Root.Q<Button>("back-to-heroes").clicked += () => ShowStage(ScreenStage.Heroes);
             for (int i = 0; i < skillMeters.Length; i++)
@@ -201,21 +169,31 @@ namespace ProjectHB.RoundProgression
                 arenaMinimap.Add(dot);
                 minimapMarkers[i] = dot;
             }
+            BuildRoundStatusRows();
+            DrawRevealedTraits();
             ShowStage(stage);
         }
 
         private void InitializeMatch()
         {
-            progression = new RoundProgression(new System.Random());
+            progression = new RoundProgression(random);
+            Array.Clear(builds, 0, builds.Length);
+            for (int slot = 0; slot < revealedTraits.Length; slot++)
+                revealedTraits[slot] = new List<TraitOffer>(Mathf.Max(1, totalRounds));
+            builds[0] = progression;
             var roster = new Dictionary<int, Team>(TeamDeathmatchArena.ParticipantCount);
             for (int i = 0; i < TeamDeathmatchArena.ParticipantCount; i++)
                 roster.Add(i + 1, TeamDeathmatchArena.TeamAt(i));
             match = new TeamDeathmatch(Mathf.Max(1, killsToWinRound), Mathf.Max(1, totalRounds), roster);
             eliminationId = 0;
+            opponentCombatFocus = TraitFocus.Neutral;
             selectedHero = -1;
             selectedLine = -1;
+            selectedRoute = -1;
             selectedPassives.Clear();
             Array.Fill(selectedSkills, -1);
+            if (Root != null)
+                DrawRevealedTraits();
         }
 
         private void RestartMatch()
@@ -233,6 +211,7 @@ namespace ProjectHB.RoundProgression
             stage = next;
             Show("screen", stage != ScreenStage.Arena);
             Show("arena-hud", stage == ScreenStage.Arena);
+            SetRoundStatusVisible(stage == ScreenStage.Arena && Keyboard.current?.tabKey.isPressed == true);
             Show("hero-select", stage == ScreenStage.Heroes);
             Show("loadout", stage == ScreenStage.Loadout);
             Show("loading", stage == ScreenStage.Loading);
@@ -280,6 +259,7 @@ namespace ProjectHB.RoundProgression
 
         private void DrawLoadout()
         {
+            TraitLine[] lines = catalog.Lines;
             Root.Q<Label>("loadout-hero").text = heroes[selectedHero].Name;
             DrawRoster("blue-roster", 0);
             DrawRoster("red-roster", TeamDeathmatchArena.TeamSize);
@@ -296,14 +276,17 @@ namespace ProjectHB.RoundProgression
                         return;
 
                     selectedLine = index;
+                    selectedRoute = -1;
                     selectedPassives.Clear();
                     MarkSelected(linePicker, index);
+                    DrawRoutes();
                     DrawPassives();
                     UpdateStartButton();
                 });
                 button.EnableInClassList("selected", selectedLine == i);
             }
 
+            DrawRoutes();
             DrawPassives();
             VisualElement skillPicker = Root.Q("skill-picker");
             skillPicker.Clear();
@@ -340,6 +323,31 @@ namespace ProjectHB.RoundProgression
             UpdateStartButton();
         }
 
+        private void DrawRoutes()
+        {
+            VisualElement picker = Root.Q("route-picker");
+            picker.Clear();
+            Show("route-section", selectedLine >= 0);
+            if (selectedLine < 0)
+                return;
+
+            var routes = catalog.Lines[selectedLine].Routes;
+            for (int i = 0; i < routes.Count; i++)
+            {
+                int index = i;
+                Button card = AddCard(picker, $"route-{i}", routes[i].Name, routes[i].Description, () =>
+                {
+                    selectedRoute = index;
+                    MarkSelected(picker, index);
+                    UpdateStartButton();
+                });
+                card.EnableInClassList("selected", selectedRoute == i);
+                foreach (TraitRouteNode node in routes[i].Nodes)
+                    if (node.FirstRound == 2)
+                        AddCardLabel(card, $"→ {node.Trait.Name}", "card-branch");
+            }
+        }
+
         private void DrawPassives()
         {
             VisualElement picker = Root.Q("passive-picker");
@@ -348,11 +356,11 @@ namespace ProjectHB.RoundProgression
             {
                 Show("line-intrinsic", false);
                 Root.Q<Label>("passive-title").text = "가져갈 특성";
-                picker.Add(new Label("특성 라인을 먼저 선택하세요.") { name = "passive-hint" });
+                picker.Add(new Label("특성 영역을 먼저 선택하세요.") { name = "passive-hint" });
                 return;
             }
 
-            TraitLine line = lines[selectedLine];
+            TraitLine line = catalog.Lines[selectedLine];
             TraitDefinition intrinsic = line.IntrinsicPassive;
             Root.Q<Label>("line-intrinsic").text = $"{line.Name} 고유 패시브 · {intrinsic.Name} · {intrinsic.Effect} +{intrinsic.BaseValue}%";
             Show("line-intrinsic", true);
@@ -375,7 +383,7 @@ namespace ProjectHB.RoundProgression
 
         private void RefreshPassiveBudget()
         {
-            TraitLine line = lines[selectedLine];
+            TraitLine line = catalog.Lines[selectedLine];
             int spent = 0;
             foreach (int index in selectedPassives)
                 spent += line.Passives[index].Cost;
@@ -392,7 +400,7 @@ namespace ProjectHB.RoundProgression
 
         private void UpdateStartButton()
         {
-            startButton.SetEnabled(countdown == null && selectedLine >= 0 &&
+            startButton.SetEnabled(countdown == null && selectedLine >= 0 && selectedRoute >= 0 &&
                 Array.IndexOf(selectedSkills, -1) < 0);
         }
 
@@ -444,14 +452,148 @@ namespace ProjectHB.RoundProgression
             for (int i = 0; i < skills.Length; i++)
                 skills[i] = skillChoices[i][selectedSkills[i]];
 
-            if (progression.TryStart(lines[selectedLine], selectedPassives, skills))
-                EnterRound();
+            TraitLine line = catalog.Lines[selectedLine];
+            var teamLines = new TraitLine[builds.Length];
+            var teamRoutes = new TraitRoute[builds.Length];
+            teamLines[0] = line;
+            teamRoutes[0] = line.Routes[selectedRoute];
+            for (int slot = 1; slot < builds.Length; slot++)
+            {
+                TraitLine botLine = catalog.Lines[lineup[slot].Health >= 104 ? 1 : 0];
+                teamLines[slot] = botLine;
+                teamRoutes[slot] = botLine.Routes[(slot + selectedHero) % botLine.Routes.Count];
+            }
+
+            var initialCounters = catalog.Counters(TraitFocus.Neutral);
+            if (!progression.TryStart(line, teamRoutes[0], selectedPassives, skills, initialCounters))
+                throw new InvalidOperationException("Invalid player trait loadout.");
+            for (int slot = 1; slot < builds.Length; slot++)
+            {
+                var bot = new RoundProgression(new System.Random(random.Next()));
+                if (!bot.TryStart(teamLines[slot], teamRoutes[slot], new[] { 0 }, skills, initialCounters))
+                    throw new InvalidOperationException("Invalid bot trait loadout.");
+                builds[slot] = bot;
+            }
+            EnterRound();
         }
 
         private void EnterRound()
         {
-            arena.PrepareRound(progression, selectedSkills, lineup);
+            arena.PrepareRound(builds, selectedSkills, lineup);
+            PlanBotChoices();
+            DrawAllyPlans();
             ShowStage(ScreenStage.Arena);
+        }
+
+        private void PlanBotChoices()
+        {
+            for (int slot = 1; slot < builds.Length; slot++)
+            {
+                RoundProgression bot = builds[slot];
+                if (bot.Round >= RoundProgression.RouteTargetRound)
+                {
+                    var choices = bot.GetRouteOptions();
+                    if (choices.Count > 0)
+                        bot.TryTargetRoute(choices[random.Next(choices.Count)]);
+                }
+
+                int pick = bot.Round == 1 || random.Next(4) < 3 ? 0 : random.Next(1, bot.Offers.Count);
+                bot.TryChooseTrait(bot.Offers[pick]);
+                bot.TryUpgradeSkill(SkillSlot.R);
+                for (int skill = 0; skill < 3; skill++)
+                    while (bot.TryUpgradeSkill((SkillSlot)((skill + slot) % 3))) { }
+            }
+        }
+
+        private void DrawAllyPlans()
+        {
+            var text = new System.Text.StringBuilder();
+            for (int slot = 1; slot < TeamDeathmatchArena.TeamSize; slot++)
+            {
+                if (slot > 1)
+                    text.AppendLine();
+                text.Append(lineup[slot].Name).Append(" · ").Append(builds[slot].Route.Name);
+                if (builds[slot].GrantedTrait is TraitOffer pick)
+                    text.Append(" · ").Append(pick.Trait.Name);
+            }
+            Root.Q<Label>("draft-blue").text = text.ToString();
+        }
+
+        private void BuildRoundStatusRows()
+        {
+            for (int slot = 0; slot < roundStatusPlayers.Length; slot++)
+            {
+                bool blueSide = TeamDeathmatchArena.TeamAt(slot) == Team.Blue;
+                VisualElement team = Root.Q(blueSide ? "round-status-blue-team" : "round-status-red-team");
+                var row = new VisualElement { pickingMode = PickingMode.Ignore };
+                row.AddToClassList("round-status-player");
+                team.Add(row);
+
+                var player = new Label { pickingMode = PickingMode.Ignore };
+                player.AddToClassList("round-status-player-name");
+                row.Add(player);
+                roundStatusPlayers[slot] = player;
+
+                var icons = new VisualElement { pickingMode = PickingMode.Ignore, name = $"round-status-traits-{slot}" };
+                icons.AddToClassList("round-status-traits");
+                row.Add(icons);
+                roundStatusIcons[slot] = icons;
+            }
+        }
+
+        private void SetRoundStatusVisible(bool visible)
+        {
+            Show("round-status", visible);
+            Show("round-status-hint", !visible);
+            if (visible && !roundStatusVisible)
+                DrawRoundStatus();
+            else if (!visible)
+                Root.Q<Label>("round-status-trait-detail").text = "";
+            roundStatusVisible = visible;
+        }
+
+        private void DrawRoundStatus()
+        {
+            Root.Q<Label>("round-status-title").text = $"전황 · {match.Round}/{match.TotalRounds} 라운드";
+            Label opponentActivity = Root.Q<Label>("round-status-opponent");
+            opponentActivity.text = $"상대 직전 교전 · {FocusName(opponentCombatFocus)}";
+            Show("round-status-opponent", opponentCombatFocus != TraitFocus.Neutral);
+            Root.Q<Label>("round-status-blue").text = $"파랑 팀 · 이번 라운드 {match.GetRoundKills(Team.Blue)}처치";
+            Root.Q<Label>("round-status-red").text = $"빨강 팀 · 이번 라운드 {match.GetRoundKills(Team.Red)}처치";
+            for (int slot = 0; slot < roundStatusPlayers.Length; slot++)
+            {
+                var (kills, deaths, alive) = match.GetPlayerStatus(slot + 1);
+                roundStatusPlayers[slot].text = $"{lineup[slot].Name} · {(alive ? "생존" : "탈락")} · {kills}/{deaths}";
+                roundStatusPlayers[slot].EnableInClassList("eliminated", !alive);
+            }
+        }
+
+        private void DrawRevealedTraits()
+        {
+            Label detail = Root.Q<Label>("round-status-trait-detail");
+            detail.text = "";
+            for (int slot = 0; slot < revealedTraits.Length; slot++)
+            {
+                VisualElement icons = roundStatusIcons[slot];
+                icons.Clear();
+                if (revealedTraits[slot].Count == 0)
+                    continue;
+
+                foreach (TraitPassiveOption passive in builds[slot].Passives)
+                    AddRevealedTraitIcon(icons, detail, passive.Trait, passive.Grade, "시작 특성", passive.Trait.BaseValue);
+                foreach (TraitOffer pick in revealedTraits[slot])
+                    AddRevealedTraitIcon(icons, detail, pick.Trait, pick.Grade, $"{pick.Round}R", pick.Value);
+            }
+        }
+
+        private void AddRevealedTraitIcon(VisualElement icons, Label detail, TraitDefinition trait, TraitGrade grade, string source, int value)
+        {
+            var icon = new TraitIcon(trait.Stat);
+            icon.AddToClassList(gradeClasses[(int)grade]);
+            string description = $"{source} · {trait.Name} ({gradeNames[(int)grade]}) · {trait.Effect} · {value}%";
+            icon.RegisterCallback<PointerEnterEvent>(_ => detail.text = description);
+            icon.RegisterCallback<PointerLeaveEvent>(_ => detail.text = "");
+            icons.Add(icon);
         }
 
         private void RecordElimination(int attackerId, int victimId)
@@ -465,7 +607,8 @@ namespace ProjectHB.RoundProgression
             {
                 arena.EndCombat();
                 if (match.Phase == TeamDeathmatchPhase.MatchComplete)
-                    progression.FinishMatch();
+                    foreach (RoundProgression build in builds)
+                        build.FinishMatch();
                 DrawArenaPhase();
                 DrawArenaHud();
                 if (match.Phase == TeamDeathmatchPhase.RoundComplete)
@@ -479,8 +622,17 @@ namespace ProjectHB.RoundProgression
             if (match.Phase != TeamDeathmatchPhase.RoundComplete)
                 yield break;
 
-            RoundOutcome outcome = match.RoundWinner == Team.Blue ? RoundOutcome.Win : RoundOutcome.Loss;
-            if (progression.TryCompleteRound(outcome) && match.TryPrepareNextRound())
+            opponentCombatFocus = arena.GetCombatFocus(Team.Red);
+            var blueCounters = catalog.Counters(opponentCombatFocus);
+            var redCounters = catalog.Counters(arena.GetCombatFocus(Team.Blue));
+            for (int slot = 0; slot < builds.Length; slot++)
+            {
+                Team team = TeamDeathmatchArena.TeamAt(slot);
+                RoundOutcome outcome = match.RoundWinner == team ? RoundOutcome.Win : RoundOutcome.Loss;
+                if (!builds[slot].TryCompleteRound(outcome, team == Team.Blue ? blueCounters : redCounters))
+                    throw new InvalidOperationException("Could not prepare the next trait draft.");
+            }
+            if (match.TryPrepareNextRound())
                 EnterRound();
         }
 
@@ -517,29 +669,80 @@ namespace ProjectHB.RoundProgression
             TraitGradeChances chances = progression.Chances;
             Root.Q<Label>("grade-chances").text = $"일반 {chances.Common:0.#}% · 희귀 {chances.Rare}% · 영웅 {chances.Epic}% · 전설 {chances.Legendary}% · 신화 {chances.Mythic:0.#}%";
             Root.Q<Label>("trait-title").text = $"특성 선택 · {progression.Offers.Count}개 중 1개";
-            var reroll = Root.Q<Button>("reroll-traits");
-            reroll.text = $"리롤 · {progression.RerollCount}장";
-            reroll.SetEnabled(progression.RerollCount > 0);
+            Root.Q<Label>("reroll-count").text = $"리롤 {progression.RerollCount}장";
+            DrawRouteTargets();
 
             VisualElement offers = Root.Q("trait-offers");
             offers.Clear();
             for (int i = 0; i < progression.Offers.Count; i++)
             {
+                int slot = i;
                 TraitOffer offer = progression.Offers[i];
                 TraitOffer preview = progression.PreviewTrait(offer);
                 int resultGrade = (int)preview.Grade;
                 string grade = offer.Grade == preview.Grade ? gradeNames[resultGrade]
                     : $"{gradeNames[(int)offer.Grade]} → {gradeNames[resultGrade]} 합성";
-                var button = AddCard(offers, $"trait-{i}", offer.Trait.Name,
-                    $"{preview.Trait.Effect} +{preview.Value}%", () =>
+                string slotLabel = draftSlots[i];
+                var column = new VisualElement();
+                column.AddToClassList("draft-choice");
+                offers.Add(column);
+                var button = AddCard(column, $"trait-{i}", offer.Trait.Name,
+                    $"{preview.Trait.Effect} · {preview.Value}%", () =>
                     {
                         if (match.Phase != TeamDeathmatchPhase.RoundSetup || !progression.TryChooseTrait(offer))
                             return;
                         TryStartCombat();
                         DrawArenaPhase();
                         DrawArenaHud();
-                    }, grade);
+                    }, $"{slotLabel} · {grade}");
                 button.AddToClassList(gradeClasses[resultGrade]);
+
+                if (offer.Trait.Use != TraitUse.Passive)
+                    AddCardLabel(button, offer.Trait.Use == TraitUse.Consumable ? "F · 이번 라운드 1회" : "F · 액티브 장착", "card-branch");
+                foreach (TraitRouteNode node in progression.Route.Nodes)
+                    if (node.Prerequisite == offer.Trait && !progression.HasTrait(node.Trait))
+                        AddCardLabel(button, $"→ {node.Trait.Name}" + (node.FirstRound > progression.Round + 1 ? $" · {node.FirstRound}R" : ""), "card-branch");
+
+                var reroll = new Button(() =>
+                {
+                    if (progression.TryReroll(slot))
+                    {
+                        DrawTraitOffers();
+                        Root.Q<Button>($"reroll-{slot}").Focus();
+                    }
+                }) { name = $"reroll-{slot}", text = "리롤" };
+                reroll.AddToClassList("quiet-button");
+                reroll.SetEnabled(progression.CanReroll(i));
+                column.Add(reroll);
+            }
+        }
+
+        private void DrawRouteTargets()
+        {
+            VisualElement targets = Root.Q("route-targets");
+            targets.Clear();
+            if (progression.Round < RoundProgression.RouteTargetRound)
+                return;
+
+            var options = progression.GetRouteOptions();
+            if (options.Count == 0)
+                return;
+            targets.Add(new Label("다음 가지") { pickingMode = PickingMode.Ignore });
+            for (int i = 0; i < options.Count; i++)
+            {
+                TraitDefinition option = options[i];
+                var button = new Button(() =>
+                {
+                    if (progression.TryTargetRoute(option))
+                        DrawTraitOffers();
+                })
+                {
+                    name = $"route-target-{i}",
+                    text = progression.HasTrait(option) ? $"{option.Name} 합성" : option.Name
+                };
+                button.AddToClassList("quiet-button");
+                button.EnableInClassList("selected", progression.RouteTarget == option);
+                targets.Add(button);
             }
         }
 
@@ -575,6 +778,10 @@ namespace ProjectHB.RoundProgression
             if (!progression.CanCompleteRound || !match.TryStartRound())
                 return false;
 
+            for (int slot = 0; slot < builds.Length; slot++)
+                revealedTraits[slot].Add(builds[slot].GrantedTrait);
+            DrawRevealedTraits();
+
             arena.BeginCombat();
             return true;
         }
@@ -586,7 +793,7 @@ namespace ProjectHB.RoundProgression
 
             Vector2 topLeft = new Vector2(screenPosition.x, Screen.height - screenPosition.y);
             Vector2 panelPoint = RuntimePanelUtils.ScreenToPanel(Root.panel, topLeft);
-            return arenaCommands.worldBound.Contains(panelPoint) || arenaMinimap.worldBound.Contains(panelPoint);
+            return roundStatusVisible || arenaCommands.worldBound.Contains(panelPoint) || arenaMinimap.worldBound.Contains(panelPoint);
         }
 
         private string ScoreText(Team team)
@@ -596,10 +803,14 @@ namespace ProjectHB.RoundProgression
 
         private static string TeamName(Team team) => team == Team.Blue ? "파랑 팀" : "빨강 팀";
 
-        private static TraitPassiveOption Passive(string name, string effect, int value, TraitStat stat, TraitGrade grade)
+        private static string FocusName(TraitFocus focus) => focus switch
         {
-            return new TraitPassiveOption(new TraitDefinition(name, effect, value, stat), grade);
-        }
+            TraitFocus.Guard => "보호막 흡수",
+            TraitFocus.Recovery => "체력 회복",
+            TraitFocus.Pursuit => "둔화",
+            TraitFocus.Burst => "집중 피해",
+            _ => ""
+        };
 
         private void DrawRoster(string name, int first)
         {
@@ -639,6 +850,20 @@ namespace ProjectHB.RoundProgression
             if (gained != null)
                 Root.Q<Label>("active-trait").text = $"{gained.Trait.Name} · {gradeNames[(int)gained.Grade]}" +
                     (gained.Grade != progression.SelectedOffer.Grade ? " 합성" : "");
+            if (roundStatusVisible)
+                DrawRoundStatus();
+            Root.Q<Label>("trait-feedback").text = arena.PlayerTraitFeedback ?? "";
+
+            Button action = Root.Q<Button>("trait-action");
+            TraitOffer equipped = arena.PlayerTraitAction;
+            Show("trait-action", equipped != null);
+            if (equipped != null)
+            {
+                float cooldown = arena.PlayerTraitCooldown;
+                action.text = $"F · {equipped.Trait.Name}" + (cooldown > 0f ? $" · {Mathf.CeilToInt(cooldown)}" : "");
+                action.tooltip = $"{equipped.Trait.Effect} · {equipped.Value}%";
+                action.SetEnabled(arena.IsFighting && arena.PlayerAlive && cooldown <= 0f);
+            }
 
             for (int i = 0; i < progression.Skills.Count; i++)
             {

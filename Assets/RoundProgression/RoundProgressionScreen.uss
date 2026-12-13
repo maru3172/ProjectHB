@@ -534,14 +534,15 @@
     left: 16px;
     right: 16px;
     top: 55px;
-    bottom: 126px;
+    bottom: 205px;
     align-items: center;
     justify-content: center;
 }
 
 .trait-popup {
-    width: 760px;
+    width: 870px;
     max-width: 100%;
+    max-height: 100%;
     border-radius: 8px;
     padding: 13px 14px;
     color: var(--text);
@@ -565,13 +566,156 @@
     white-space: normal;
 }
 
-.trait-popup .card {
-    flex-basis: 135px;
+.draft-choice {
+    flex-grow: 1;
+    flex-basis: 140px;
+    margin-right: 7px;
 }
 
-.reroll-button {
+.draft-choice .card {
+    flex-basis: auto;
+    min-height: 112px;
+    margin-right: 0;
+}
+
+.draft-choice .quiet-button {
     align-self: flex-end;
-    margin: 6px 8px 0 0;
+    margin-right: 0;
+}
+
+.card-branch {
+    font-size: 13px;
+    color: var(--accent);
+    white-space: normal;
+}
+
+.draft-builds {
+    margin-bottom: 5px;
+}
+
+.route-targets {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.route-targets {
+    align-items: center;
+}
+
+.route-targets .quiet-button {
+    padding: 4px 8px;
+}
+
+.route-targets .selected {
+    border-color: var(--accent);
+}
+
+.reroll-count {
+    align-self: flex-end;
+    color: var(--muted);
+}
+
+.round-status-hint {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    color: var(--muted);
+}
+
+.round-status {
+    position: absolute;
+    top: 66px;
+    width: 960px;
+    max-width: 94%;
+    padding: 12px 16px;
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: #68868a;
+    background-color: rgba(16, 22, 30, 0.98);
+}
+
+.round-status-teams {
+    flex-direction: row;
+}
+
+.round-status-team {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-width: 0;
+    margin-right: 12px;
+}
+
+.round-status-team.red-score {
+    margin-right: 0;
+}
+
+.round-status-team-name {
+    -unity-font-style: bold;
+    margin-bottom: 5px;
+}
+
+.round-status-player {
+    min-height: 49px;
+    padding: 3px 0;
+    border-top-width: 1px;
+    border-top-color: #344650;
+}
+
+.round-status-player-name {
+    margin: 0 0 1px;
+    white-space: normal;
+}
+
+.round-status-player-name.eliminated {
+    opacity: 0.58;
+}
+
+.round-status-traits {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.trait-icon {
+    width: 25px;
+    height: 25px;
+    border-width: 1px;
+    border-radius: 4px;
+    margin: 0 3px 1px 0;
+    background-color: #182831;
+    border-color: #758794;
+}
+
+.trait-icon.rare { border-color: #6faee9; }
+.trait-icon.epic { border-color: #c19bf3; }
+.trait-icon.legendary { border-color: #e6a55a; }
+.trait-icon.mythic { border-color: #ee7c87; }
+
+.trait-icon:hover {
+    background-color: #31515f;
+}
+
+.round-status-trait-detail {
+    min-height: 24px;
+    padding-top: 4px;
+    color: #e2ebee;
+    white-space: normal;
+}
+
+.trait-action {
+    align-self: flex-end;
+    margin: 0 1px 3px 0;
+    padding: 3px 8px;
+    color: var(--accent);
+    background-color: #1c3640;
+    border-color: #6caa9b;
+}
+
+.trait-feedback {
+    position: absolute;
+    bottom: 100%;
+    align-self: center;
+    color: #9ce7c7;
+    -unity-font-style: bold;
 }
 
 .arena-announcement {

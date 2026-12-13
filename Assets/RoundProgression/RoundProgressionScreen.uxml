@@ -20,9 +20,13 @@
                 <ui:VisualElement class="loadout-center">
                     <ui:Label name="loadout-hero" class="headline" />
                     <ui:VisualElement name="loadout-controls">
-                        <ui:Label text="특성 라인" class="section-title" />
+                        <ui:Label text="특성 영역" class="section-title" />
                         <ui:VisualElement name="line-picker" class="card-row" />
                         <ui:Label name="line-intrinsic" class="muted" />
+                        <ui:VisualElement name="route-section">
+                            <ui:Label text="루트" class="section-title" />
+                            <ui:VisualElement name="route-picker" class="card-row" />
+                        </ui:VisualElement>
                         <ui:Label name="passive-title" text="가져갈 특성" class="section-title" />
                         <ui:VisualElement name="passive-picker" class="card-row passive-row" />
                         <ui:Label text="가져갈 스킬" class="section-title" />
@@ -54,14 +58,19 @@
             <ui:Label name="arena-round" />
             <ui:Label name="arena-red" class="red-score" />
         </ui:VisualElement>
+        <ui:Label name="round-status-hint" text="Tab · 전황" class="round-status-hint" picking-mode="Ignore" />
         <ui:VisualElement class="arena-overlay" picking-mode="Ignore">
-            <ui:VisualElement name="trait-popup" class="trait-popup">
+            <ui:ScrollView name="trait-popup" class="trait-popup" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Auto">
                 <ui:Label name="trait-title" class="trait-popup-title" />
                 <ui:Label name="round-bonus" class="trait-bonus" />
                 <ui:Label name="grade-chances" class="trait-chances" />
+                <ui:Foldout text="아군 이번 라운드 선택" value="false" class="draft-builds">
+                    <ui:Label name="draft-blue" class="blue-score" />
+                </ui:Foldout>
+                <ui:VisualElement name="route-targets" class="route-targets" />
                 <ui:VisualElement name="trait-offers" class="card-row" />
-                <ui:Button name="reroll-traits" class="quiet-button reroll-button" />
-            </ui:VisualElement>
+                <ui:Label name="reroll-count" class="reroll-count" />
+            </ui:ScrollView>
             <ui:VisualElement name="arena-announcement" class="arena-announcement" picking-mode="Ignore">
                 <ui:Label name="arena-result" />
                 <ui:Button name="arena-restart" text="영웅 선택으로" class="arena-restart" />
@@ -73,6 +82,8 @@
                     <ui:Label name="arena-hero" class="arena-hero" />
                     <ui:Label name="active-trait" class="arena-hero" />
                 </ui:VisualElement>
+                <ui:Button name="trait-action" class="trait-action" />
+                <ui:Label name="trait-feedback" class="trait-feedback" />
                 <ui:ProgressBar name="arena-health" class="arena-health" picking-mode="Ignore" />
                 <ui:VisualElement class="arena-skills" picking-mode="Ignore">
                     <ui:VisualElement name="arena-skill-Q" class="ability ability-q" picking-mode="Ignore">
@@ -105,6 +116,19 @@
             <ui:VisualElement name="arena-minimap" class="arena-minimap" picking-mode="Ignore">
                 <ui:VisualElement class="minimap-midline" picking-mode="Ignore" />
             </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="round-status" class="round-status">
+            <ui:Label name="round-status-title" class="trait-popup-title" picking-mode="Ignore" />
+            <ui:Label name="round-status-opponent" class="trait-chances" picking-mode="Ignore" />
+            <ui:VisualElement class="round-status-teams" picking-mode="Ignore">
+                <ui:VisualElement name="round-status-blue-team" class="round-status-team blue-score" picking-mode="Ignore">
+                    <ui:Label name="round-status-blue" class="round-status-team-name" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:VisualElement name="round-status-red-team" class="round-status-team red-score" picking-mode="Ignore">
+                    <ui:Label name="round-status-red" class="round-status-team-name" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:Label name="round-status-trait-detail" class="round-status-trait-detail" picking-mode="Ignore" />
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

@@ -5,16 +5,17 @@ namespace ProjectHB.PvP
 {
     internal sealed class ArenaLayout
     {
-        public const float HalfWidth = 14.5f;
-        public const float HalfDepth = 9f;
+        public const float HalfWidth = 19.5f;
+        public const float HalfDepth = 13f;
+        public const float FlankDepth = 8.9f;
         private const float FighterRadius = .48f;
 
         private readonly Rect[] cover =
         {
-            new Rect(-6.1f, -5.1f, 2.1f, 2.45f),
-            new Rect(4f, -5.1f, 2.1f, 2.45f),
-            new Rect(-6.1f, 2.65f, 2.1f, 2.45f),
-            new Rect(4f, 2.65f, 2.1f, 2.45f)
+            new Rect(-8.4f, -6.65f, 3.4f, 2.4f),
+            new Rect(5f, -6.65f, 3.4f, 2.4f),
+            new Rect(-8.4f, 4.25f, 3.4f, 2.4f),
+            new Rect(5f, 4.25f, 3.4f, 2.4f)
         };
 
         private readonly Vector3[] corners;
@@ -53,8 +54,15 @@ namespace ProjectHB.PvP
 
         public static Vector3 Spawn(Team team, int position)
         {
-            float x = position < 3 ? 11.65f : 9.6f;
-            float z = position < 3 ? (position - 1) * 3.2f : (position - 3.5f) * 3.15f;
+            float x = position == 0 ? 15.75f : position < 3 ? 17.1f : 14.4f;
+            float z = position switch
+            {
+                1 => -2.8f,
+                2 => 2.8f,
+                3 => -FlankDepth,
+                4 => FlankDepth,
+                _ => 0f
+            };
             return new Vector3(team == Team.Blue ? -x : x, 0f, z);
         }
 

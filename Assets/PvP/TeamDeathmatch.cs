@@ -8,7 +8,7 @@ namespace ProjectHB.PvP
 
     public sealed class TeamDeathmatch
     {
-        private readonly Dictionary<int, Team> players = new Dictionary<int, Team>();
+        private readonly Dictionary<int, PlayerScore> players = new Dictionary<int, PlayerScore>();
         private readonly HashSet<long> eliminations = new HashSet<long>();
         private readonly HashSet<int> eliminatedPlayers = new HashSet<int>();
         private readonly int[] teamSizes = new int[2];
@@ -29,7 +29,7 @@ namespace ProjectHB.PvP
                 if (player.Value != Team.Blue && player.Value != Team.Red)
                     throw new ArgumentException("Every player must belong to the blue or red team.", nameof(roster));
 
-                players.Add(player.Key, player.Value);
+                players.Add(player.Key, new PlayerScore(player.Value));
                 teamSizes[(int)player.Value]++;
             }
             if (teamSizes[(int)Team.Blue] == 0 || teamSizes[(int)Team.Red] == 0)
@@ -49,6 +49,12 @@ namespace ProjectHB.PvP
         public int GetRoundKills(Team team) => roundKills[(int)team];
         public int GetRoundsWon(Team team) => roundsWon[(int)team];
 
+        public (int Kills, int Deaths, bool Alive) GetPlayerStatus(int playerId)
+        {
+            PlayerScore score = players[playerId];
+            return (score.Kills, score.Deaths, !eliminatedPlayers.Contains(playerId));
+        }
+
         public bool TryStartRound()
         {
             if (Phase != TeamDeathmatchPhase.RoundSetup)
@@ -61,18 +67,20 @@ namespace ProjectHB.PvP
         public bool TryRecordElimination(int round, long eliminationId, int attackerId, int victimId)
         {
             if (Phase != TeamDeathmatchPhase.Combat || round != Round || eliminationId < 1 ||
-                !players.TryGetValue(attackerId, out Team attacker) ||
-                !players.TryGetValue(victimId, out Team victim) || attacker == victim ||
+                !players.TryGetValue(attackerId, out PlayerScore attacker) || !players.TryGetValue(victimId, out PlayerScore victim) ||
+                attacker.Team == victim.Team ||
                 eliminatedPlayers.Contains(attackerId) || eliminatedPlayers.Contains(victimId) ||
                 !eliminations.Add(eliminationId))
                 return false;
 
             eliminatedPlayers.Add(victimId);
-            int team = (int)attacker;
+            attacker.Kills++;
+            victim.Deaths++;
+            int team = (int)attacker.Team;
             roundKills[team]++;
-            if (roundKills[team] == KillsToWinRound || roundKills[team] == teamSizes[(int)victim])
+            if (roundKills[team] == KillsToWinRound || roundKills[team] == teamSizes[(int)victim.Team])
             {
-                RoundWinner = attacker;
+                RoundWinner = attacker.Team;
                 roundsWon[team]++;
                 if (Round == TotalRounds)
                 {
@@ -103,6 +111,15 @@ namespace ProjectHB.PvP
             eliminatedPlayers.Clear();
             Phase = TeamDeathmatchPhase.RoundSetup;
             return true;
+        }
+
+        private sealed class PlayerScore
+        {
+            public PlayerScore(Team team) => Team = team;
+
+            public Team Team { get; }
+            public int Kills { get; set; }
+            public int Deaths { get; set; }
         }
     }
 }
